@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% from "_svgs.html" import svg_presente, svg_whatsapp %}
+{% block title %}Guarde seu link — {{ sala.evento }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 620px;">
+  <div class="card card-xmas card-xmas-gold">
+    <div class="card-body p-4 p-md-5 text-center">
+      <div class="mx-auto mb-3" style="width: 88px;">
+        {{ svg_presente('w-100 h-auto') }}
+      </div>
+
+      <span class="badge rounded-pill text-bg-light border text-muted-xmas mb-2">
+        Sala criada: {{ sala.evento }}
+      </span>
+
+      <h1 class="h2 fw-bold mb-3">Guarde este link!</h1>
+      <p class="text-muted-xmas mb-4">
+        Este endereço secreto é a <strong>única forma de voltar ao painel da sala</strong> para adicionar participantes,
+        sortear e enviar os convites. Não temos login nem recuperação por e-mail.
+      </p>
+
+      <div class="text-start mb-4">
+        <label for="link-organizador" class="form-label form-label-xmas">
+          Seu link secreto de organizador
+        </label>
+        <div class="d-flex flex-column flex-sm-row gap-2">
+          <input
+            type="text"
+            class="form-control form-control-xmas font-monospace"
+            id="link-organizador"
+            value="{{ link_organizador }}"
+            readonly
+          >
+          <button
+            type="button"
+            class="btn btn-xmas-outline btn-pill flex-shrink-0"
+            id="btn-copiar-org"
+            onclick="copiarLinkGuardado()"
+          >
+            Copiar
+          </button>
+        </div>
+      </div>
+
+      <div class="d-grid gap-3">
+        <a
+          href="{{ link_whatsapp_org }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn-whatsapp btn-pill w-100"
+          id="btn-whatsapp-org"
+        >
+          {{ svg_whatsapp('btn-whatsapp-icon') }}
+          <span>Mandar para mim no WhatsApp</span>
+        </a>
+
+        <a
+          href="{{ url_for('painel_organizador', token=token_org) }}"
+          class="btn btn-xmas-primary btn-pill w-100"
+          id="btn-ir-painel"
+        >
+          Já guardei, ir para o painel
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function copiarLinkGuardado() {
+  const input = document.getElementById('link-organizador');
+  const btn = document.getElementById('btn-copiar-org');
+  if (!input) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(() => {
+      if (btn) {
+        btn.textContent = 'Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar'; }, 2500);
+      }
+    }).catch(() => {
+      input.select();
+    });
+  } else {
+    input.select();
+  }
+}
+</script>
+{% endblock %}

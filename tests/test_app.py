@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import secrets
 import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 
@@ -12,8 +13,8 @@ import pytest
 from app.app import create_app, derivar_token_participante, hash_token
 from app.repo import MemoriaRepositorio, PostgresRepositorio
 
-SECRET_KEY_TESTE = "chave-secreta-de-teste-com-mais-de-32-caracteres-123456"
-CRON_TOKEN_TESTE = "cron-token-secreto-teste"
+SECRET_KEY_TESTE = secrets.token_hex(32)
+CRON_TOKEN_TESTE = secrets.token_hex(16)
 
 
 def _novo_app(repo: MemoriaRepositorio | None = None):
@@ -111,7 +112,8 @@ def test_fluxo_organizador_minimo_maximo_duplicado_e_travamento() -> None:
     assert resp_painel.status_code == 200
     assert resp_painel.headers.get("X-Robots-Tag") == "noindex, nofollow"
     assert "no-store" in resp_painel.headers.get("Cache-Control", "")
-    assert "guarde este link, é a única forma de gerenciar a sala" in resp_painel.get_data(as_text=True).lower()
+    assert "guarde o link desta página" in resp_painel.get_data(as_text=True).lower()
+    assert "única forma de gerenciar a sala" in resp_painel.get_data(as_text=True).lower()
 
     assert _adicionar_participante(client, token_org, "Ana Clara", "(11) 99999-0001").status_code == 302
     assert _adicionar_participante(client, token_org, "Beto Lima", "(11) 99999-0002").status_code == 302
@@ -429,6 +431,79 @@ def test_desbloqueio_apos_15_minutos_no_repositorio() -> None:
     # Desbloqueado após 16 min
     res_16 = repo.verificar_digitos_participante("h1", "1111", agora=t0 + timedelta(minutes=16))
     assert res_16["status"] == "confirmar"
+
+
+def test_tela_guarde_seu_link_apos_criar_sala_e_painel_normal() -> None:
+    app, repo = _novo_app()
+    client = app.test_client()
+
+    get_resp = client.get("/")
+    assert get_resp.status_code == 200
+    csrf = _extrair_csrf(get_resp.get_data(as_text=True))
+
+    post_resp = client.post(
+        "/",
+        data={"csrf_token": csrf, "evento": "Natal da Turma 2026"},
+        follow_redirects=False,
+    )
+    assert post_resp.status_code == 302
+    location = post_resp.headers["Location"]
+    assert "novo=1" in location
+    match = re.search(r"/o/([^/?#]+)", location)
+    assert match is not None
+    token_org = match.group(1)
+
+    # Seguindo o redirect (?novo=1 sem participantes), exibe a tela "Guarde este link!"
+    resp_guarde = client.get(location)
+    assert resp_guarde.status_code == 200
+    assert resp_guarde.headers.get("X-Robots-Tag") == "noindex, nofollow"
+    assert "no-store" in resp_guarde.headers.get("Cache-Control", "")
+    html_guarde = resp_guarde.get_data(as_text=True)
+    assert "Guarde este link!" in html_guarde
+    assert "Já guardei, ir para o painel" in html_guarde
+    assert f"/o/{token_org}" in html_guarde
+
+    wa_links = _extrair_links_whatsapp(html_guarde)
+    assert len(wa_links) == 1
+    parsed = urllib.parse.urlparse(wa_links[0])
+    assert parsed.scheme == "https"
+    assert parsed.netloc == "wa.me"
+    assert parsed.path == "/"
+    qs = urllib.parse.parse_qs(parsed.query)
+    link_esperado = f"http://localhost/o/{token_org}"
+    assert qs["text"][0] == f"Link do painel do amigo secreto Natal da Turma 2026: {link_esperado}"
+
+    # Sem novo=1, abre o painel normal do organizador
+    resp_painel = client.get(f"/o/{token_org}")
+    assert resp_painel.status_code == 200
+    html_painel = resp_painel.get_data(as_text=True)
+    assert "Guarde este link!" not in html_painel
+    assert "Adicionar participante" in html_painel
+
+    # Após adicionar participante, mesmo com ?novo=1 abre o painel normal
+    assert _adicionar_participante(client, token_org, "Ana Clara", "11999990001").status_code == 302
+    assert _adicionar_participante(client, token_org, "Beto Lima", "11999990002").status_code == 302
+    assert _adicionar_participante(client, token_org, "Caio Souza", "11999990003").status_code == 302
+
+    resp_com_participantes = client.get(f"/o/{token_org}?novo=1")
+    assert resp_com_participantes.status_code == 200
+    html_com_p = resp_com_participantes.get_data(as_text=True)
+    assert "Guarde este link!" not in html_com_p
+    assert "Sortear agora" in html_com_p
+
+    # Mesmo após o sorteio, o HTML do organizador nunca contém nenhum par
+    assert _sortear(client, token_org).status_code == 302
+    html_sorteado = client.get(f"/o/{token_org}").get_data(as_text=True)
+    sala = repo.obter_sala_por_token_org(hash_token(token_org))
+    assert sala is not None
+    participantes = repo.listar_participantes(sala.id)
+    nomes_por_id = {p.id: p.nome for p in participantes}
+    for p in participantes:
+        par_id = repo._pares[(sala.id, p.id)]
+        nome_sorteado = nomes_por_id[par_id]
+        assert f"{p.nome} -> {nome_sorteado}" not in html_sorteado
+        assert f"tirou {nome_sorteado}" not in html_sorteado
+        assert html_sorteado.count(p.nome) == 1
 
 
 @pytest.mark.skipif(not os.environ.get("DATABASE_URL"), reason="DATABASE_URL não configurada")

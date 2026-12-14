@@ -1,16 +1,19 @@
 {% extends "base.html" %}
+{% from "_svgs.html" import svg_floco %}
 {% block title %}Link indisponível — Amigo Secreto Natalino{% endblock %}
 
 {% block content %}
 <div class="mx-auto" style="max-width: 520px;">
-  <div class="card card-xmas">
-    <div class="card-body p-4 text-center">
-      <div class="fs-1 mb-2">🎄</div>
-      <h1 class="h4 fw-bold mb-3">{{ mensagem or "Link inválido ou expirado." }}</h1>
-      <p class="text-muted small mb-4">
+  <div class="card card-xmas card-xmas-snow">
+    <div class="card-body p-4 p-md-5 text-center">
+      <div class="mx-auto mb-3" style="width: 84px;">
+        {{ svg_floco('w-100 h-auto') }}
+      </div>
+      <h1 class="h3 fw-bold mb-3">{{ mensagem or "Link inválido ou expirado." }}</h1>
+      <p class="text-muted-xmas mb-4">
         Verifique se o endereço foi copiado por completo ou peça para quem organizou enviar novamente.
       </p>
-      <a href="{{ url_for('index') }}" class="btn btn-xmas-green fw-semibold">
+      <a href="{{ url_for('index') }}" class="btn btn-xmas-primary btn-pill">
         Criar uma nova sala
       </a>
     </div>

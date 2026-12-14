@@ -1,94 +1,168 @@
 {% extends "base.html" %}
-{% block title %}Criar Sala — Amigo Secreto Natalino{% endblock %}
+{% from "_svgs.html" import svg_presente, svg_pinheiro, svg_rena, svg_gorro, svg_floco, svg_colinas %}
+{% block title %}Amigo Secreto — Sorteie pelo WhatsApp{% endblock %}
 
 {% block content %}
-<div class="row g-4 align-items-start">
-  <div class="col-lg-6">
-    <div class="card card-xmas card-xmas-green h-100">
-      <div class="card-body p-4">
-        <span class="badge text-bg-success mb-2">Grátis e sem cadastro</span>
-        <h1 class="h3 fw-bold mb-3">Organize seu Amigo Secreto pelo WhatsApp</h1>
-        <p class="text-muted">
-          Crie uma sala em segundos, adicione os participantes e envie um link secreto para cada pessoa.
-          Cada link mostra <strong>só quem a pessoa tirou, uma única vez</strong>.
+<section class="hero-xmas mb-4 mb-md-5">
+  <div class="p-4 p-md-5 pb-3">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <span class="hero-badge mb-3">
+          Grátis • Sem cadastro • Privacidade total
+        </span>
+        <div class="hero-logo mb-2">Amigo Secreto</div>
+        <h1 class="h3 fw-bold mb-3 text-white">
+          Sorteie, mande pelo WhatsApp e ninguém descobre quem tirou quem
+        </h1>
+        <p class="hero-subtitle mb-0">
+          Cada participante recebe um link secreto que abre uma única vez, protegido pelos 4 últimos dígitos do celular.
         </p>
-        <ul class="list-unstyled small mb-0 d-grid gap-2">
-          <li>🎁 <strong>Privacidade total:</strong> nem quem organiza vê os pares sorteados.</li>
-          <li>📱 <strong>WhatsApp direto:</strong> mensagem pronta com um toque, sem instalar nada.</li>
-          <li>🔒 <strong>Proteção por celular:</strong> confirmação pelos 4 últimos dígitos.</li>
-          <li>🧹 <strong>Limpeza automática:</strong> a sala é apagada após a troca.</li>
-        </ul>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-art">
+          <div style="width: 112px;">{{ svg_presente('w-100 h-auto') }}</div>
+          <div style="width: 126px;">{{ svg_pinheiro('w-100 h-auto') }}</div>
+        </div>
       </div>
     </div>
   </div>
+  {{ svg_colinas('hero-hills', back_fill='rgba(220,239,245,0.35)', front_fill='#FFF9F2') }}
+</section>
 
-  <div class="col-lg-6">
-    <div class="card card-xmas">
-      <div class="card-body p-4">
-        <h2 class="h4 fw-bold mb-3">Criar nova sala</h2>
-        <form method="post" action="{{ url_for('index') }}">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<section class="mb-4 mb-md-5" aria-labelledby="como-funciona-titulo">
+  <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+    <h2 id="como-funciona-titulo" class="h4 fw-bold mb-0">Como funciona</h2>
+    <span class="small text-muted-xmas">Simples do começo ao fim, direto no celular</span>
+  </div>
 
-          <div class="mb-3">
-            <label for="evento" class="form-label fw-semibold">
-              Nome do evento <span class="text-danger">*</span>
-            </label>
-            <input
-              type="text"
-              class="form-control"
-              id="evento"
-              name="evento"
-              required
-              maxlength="{{ max_evento_len }}"
-              value="{{ form.get('evento', '') }}"
-              placeholder="Ex.: Natal da Família 2026"
-            >
+  <div class="row g-3">
+    <div class="col-12 col-md-4">
+      <div class="step-card d-flex flex-column gap-2">
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="step-number">1</span>
+          <div style="width: 48px;">{{ svg_gorro('w-100 h-auto') }}</div>
+        </div>
+        <h3 class="h6 fw-bold mb-1">Crie a sala</h3>
+        <p class="small text-muted-xmas mb-0">
+          Dê um nome ao evento e, se quiser, informe valor sugerido, data e local da troca.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="step-card d-flex flex-column gap-2">
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="step-number">2</span>
+          <div style="width: 48px;">{{ svg_rena('w-100 h-auto') }}</div>
+        </div>
+        <h3 class="h6 fw-bold mb-1">Cadastre nome + celular</h3>
+        <p class="small text-muted-xmas mb-0">
+          Adicione de {{ min_participantes }} a {{ max_participantes }} pessoas com DDD. Ninguém vê os pares, nem quem organiza.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="step-card d-flex flex-column gap-2">
+        <div class="d-flex align-items-center justify-content-between">
+          <span class="step-number">3</span>
+          <div style="width: 48px;">{{ svg_presente('w-100 h-auto') }}</div>
+        </div>
+        <h3 class="h6 fw-bold mb-1">Cada um recebe um link secreto</h3>
+        <p class="small text-muted-xmas mb-0">
+          Envie pelo WhatsApp com um toque. A pessoa confirma os 4 últimos dígitos e revela uma única vez.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="criar-sala" aria-labelledby="criar-sala-titulo">
+  <div class="card card-xmas">
+    <div class="card-body p-4 p-md-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-5">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div style="width: 56px; flex-shrink: 0;">{{ svg_floco('w-100 h-auto') }}</div>
+            <div>
+              <h2 id="criar-sala-titulo" class="h4 fw-bold mb-1">Criar nova sala</h2>
+              <p class="small text-muted-xmas mb-0">Leva menos de 1 minuto.</p>
+            </div>
           </div>
 
-          <div class="row g-2 mb-3">
-            <div class="col-sm-6">
-              <label for="valor" class="form-label fw-semibold">Valor sugerido</label>
+          <ul class="list-unstyled small text-muted-xmas d-grid gap-2 mb-0">
+            <li>🎁 <strong>Privacidade total:</strong> nem quem organiza vê os pares sorteados.</li>
+            <li>📱 <strong>WhatsApp direto:</strong> mensagem pronta com um toque, sem instalar nada.</li>
+            <li>🔒 <strong>Proteção por celular:</strong> confirmação pelos 4 últimos dígitos.</li>
+            <li>🧹 <strong>Limpeza automática:</strong> a sala é apagada após a troca.</li>
+          </ul>
+        </div>
+
+        <div class="col-lg-7">
+          <form method="post" action="{{ url_for('index') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="mb-3">
+              <label for="evento" class="form-label form-label-xmas">
+                Nome do evento <span class="text-danger" aria-hidden="true">*</span>
+              </label>
               <input
                 type="text"
-                class="form-control"
-                id="valor"
-                name="valor"
-                maxlength="{{ max_valor_len }}"
-                value="{{ form.get('valor', '') }}"
-                placeholder="Ex.: R$ 50,00"
+                class="form-control form-control-xmas"
+                id="evento"
+                name="evento"
+                required
+                maxlength="{{ max_evento_len }}"
+                value="{{ form.get('evento', '') }}"
+                placeholder="Ex.: Natal da Família 2026"
               >
             </div>
-            <div class="col-sm-6">
-              <label for="data_troca" class="form-label fw-semibold">Data da troca</label>
+
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-sm-6">
+                <label for="valor" class="form-label form-label-xmas">Valor sugerido</label>
+                <input
+                  type="text"
+                  class="form-control form-control-xmas"
+                  id="valor"
+                  name="valor"
+                  maxlength="{{ max_valor_len }}"
+                  value="{{ form.get('valor', '') }}"
+                  placeholder="Ex.: R$ 50,00"
+                >
+              </div>
+              <div class="col-12 col-sm-6">
+                <label for="data_troca" class="form-label form-label-xmas">Data da troca</label>
+                <input
+                  type="date"
+                  class="form-control form-control-xmas"
+                  id="data_troca"
+                  name="data_troca"
+                  value="{{ form.get('data_troca', '') }}"
+                >
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label for="local" class="form-label form-label-xmas">Local</label>
               <input
-                type="date"
-                class="form-control"
-                id="data_troca"
-                name="data_troca"
-                value="{{ form.get('data_troca', '') }}"
+                type="text"
+                class="form-control form-control-xmas"
+                id="local"
+                name="local"
+                maxlength="{{ max_local_len }}"
+                value="{{ form.get('local', '') }}"
+                placeholder="Ex.: Casa da Vó Maria"
               >
             </div>
-          </div>
 
-          <div class="mb-4">
-            <label for="local" class="form-label fw-semibold">Local</label>
-            <input
-              type="text"
-              class="form-control"
-              id="local"
-              name="local"
-              maxlength="{{ max_local_len }}"
-              value="{{ form.get('local', '') }}"
-              placeholder="Ex.: Casa da Vó Maria"
-            >
-          </div>
-
-          <button type="submit" class="btn btn-xmas-primary btn-lg w-100 fw-semibold">
-            🎄 Criar sala
-          </button>
-        </form>
+            <button type="submit" class="btn btn-xmas-primary btn-pill w-100">
+              Criar sala e pegar meu link
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   </div>
-</div>
+</section>
 {% endblock %}

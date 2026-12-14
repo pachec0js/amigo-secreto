@@ -91,6 +91,21 @@ def montar_link_whatsapp(celular: str, nome: str, evento: str, link_absoluto: st
     return f"https://wa.me/{celular}?text={urllib.parse.quote(mensagem, safe='')}"
 
 
+def montar_link_whatsapp_organizador(evento: str, link_organizador: str) -> str:
+    """Monta URL ``https://wa.me/?text=...`` para o organizador guardar o próprio link."""
+    mensagem = f"Link do painel do amigo secreto {evento}: {link_organizador}"
+    return f"https://wa.me/?text={urllib.parse.quote(mensagem, safe='')}"
+
+
+def _iniciais(nome: str) -> str:
+    partes = [parte for parte in nome.strip().split() if parte]
+    if not partes:
+        return "?"
+    if len(partes) == 1:
+        return partes[0][:2].upper()
+    return (partes[0][0] + partes[-1][0]).upper()
+
+
 def create_app(
     repositorio: Repositorio | None = None,
     config: Mapping[str, Any] | None = None,
@@ -218,16 +233,19 @@ def create_app(
                 {
                     "id": p.id,
                     "nome": p.nome,
+                    "iniciais": _iniciais(p.nome),
                     "celular_formatado": formatar_celular(p.celular),
                     "visto": p.visto_em is not None,
                     "wa_url": wa_url,
                 }
             )
+        link_organizador = url_for("painel_organizador", token=token, _external=True)
         return {
             "sala": sala,
             "participantes": itens,
             "sorteada": sorteada,
-            "link_organizador": url_for("painel_organizador", token=token, _external=True),
+            "link_organizador": link_organizador,
+            "link_whatsapp_org": montar_link_whatsapp_organizador(sala.evento, link_organizador),
             "token_org": token,
         }
 
@@ -293,15 +311,17 @@ def create_app(
         )
         _registrar_criacao_sala(ip)
 
-        flash("Sala criada! Guarde este link, é a única forma de gerenciar a sala.", "success")
-        return redirect(url_for("painel_organizador", token=token_org))
+        return redirect(url_for("painel_organizador", token=token_org, novo=1))
 
     @app.get("/o/<token>")
     def painel_organizador(token: str) -> Any:
         sala = repositorio.obter_sala_por_token_org(hash_token(token))
         if sala is None:
             return render_template("erro.html", mensagem="Sala não encontrada ou expirada."), 404
-        return render_template("organizador.html", **_montar_contexto_organizador(token, sala))
+        ctx = _montar_contexto_organizador(token, sala)
+        if request.args.get("novo") == "1" and not ctx["participantes"]:
+            return render_template("guarde_link.html", **ctx)
+        return render_template("organizador.html", **ctx)
 
     @app.post("/o/<token>/participantes")
     def adicionar_participante_rota(token: str) -> Any:

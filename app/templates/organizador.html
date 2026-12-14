@@ -1,45 +1,60 @@
 {% extends "base.html" %}
+{% from "_svgs.html" import svg_presente, svg_whatsapp %}
 {% block title %}{{ sala.evento }} — Organizador{% endblock %}
 
 {% block content %}
-<div class="card card-xmas card-xmas-gold mb-4">
-  <div class="card-body p-3 p-md-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
-      <div>
-        <h1 class="h4 fw-bold mb-1">{{ sala.evento }}</h1>
-        <div class="text-muted small d-flex flex-wrap gap-3">
-          {% if sala.valor %}<span>🎁 Valor: <strong>{{ sala.valor }}</strong></span>{% endif %}
-          {% if sala.data_troca %}<span>📅 Data: <strong>{{ sala.data_troca.strftime('%d/%m/%Y') }}</strong></span>{% endif %}
-          {% if sala.local %}<span>📍 Local: <strong>{{ sala.local }}</strong></span>{% endif %}
-        </div>
-      </div>
-      <span class="badge {% if sorteada %}text-bg-success{% else %}text-bg-warning{% endif %} fs-6">
-        {% if sorteada %}Sorteio realizado{% else %}Aguardando sorteio{% endif %}
+<div class="link-ribbon mb-3">
+  <div class="d-flex flex-column flex-md-row align-items-stretch align-items-md-center justify-content-between gap-2">
+    <div class="small fw-semibold">
+      🔑 Guarde o link desta página
+      <span class="fw-normal text-muted-xmas d-block d-sm-inline">
+        — é a única forma de gerenciar a sala.
       </span>
     </div>
+    <div class="d-flex align-items-center gap-2 flex-grow-1 justify-content-md-end" style="max-width: 440px;">
+      <input
+        type="text"
+        class="form-control link-ribbon-input font-monospace"
+        id="link-organizador"
+        value="{{ link_organizador }}"
+        readonly
+        aria-label="Link do organizador"
+      >
+      <button
+        type="button"
+        class="btn btn-xmas-green btn-pill flex-shrink-0"
+        id="btn-copiar-org"
+        onclick="copiarLinkOrg()"
+      >
+        Copiar
+      </button>
+    </div>
+  </div>
+</div>
 
-    <div class="alert alert-warning mb-0 mt-3">
-      <div class="fw-semibold mb-2">
-        🔑 Guarde este link, é a única forma de gerenciar a sala:
+<div class="card card-xmas mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <h1 class="h3 fw-bold mb-2">{{ sala.evento }}</h1>
+        {% if sala.valor or sala.data_troca or sala.local %}
+          <div class="d-flex flex-wrap gap-2">
+            {% if sala.valor %}
+              <span class="badge-info-pill">🎁 Valor: <strong>{{ sala.valor }}</strong></span>
+            {% endif %}
+            {% if sala.data_troca %}
+              <span class="badge-info-pill">📅 Data: <strong>{{ sala.data_troca.strftime('%d/%m/%Y') }}</strong></span>
+            {% endif %}
+            {% if sala.local %}
+              <span class="badge-info-pill">📍 Local: <strong>{{ sala.local }}</strong></span>
+            {% endif %}
+          </div>
+        {% endif %}
       </div>
-      <div class="input-group input-group-sm">
-        <input
-          type="text"
-          class="form-control font-monospace bg-white"
-          id="link-organizador"
-          value="{{ link_organizador }}"
-          readonly
-          aria-label="Link do organizador"
-        >
-        <button
-          type="button"
-          class="btn btn-dark fw-semibold"
-          id="btn-copiar-org"
-          onclick="copiarLinkOrg()"
-        >
-          Copiar link
-        </button>
-      </div>
+
+      <span class="badge-status {% if sorteada %}badge-status-seen{% else %}badge-status-pending{% endif %}">
+        {% if sorteada %}Sorteio realizado{% else %}Aguardando sorteio{% endif %}
+      </span>
     </div>
   </div>
 </div>
@@ -49,8 +64,8 @@
   <div class="col-lg-5">
     <div class="card card-xmas">
       <div class="card-body p-4">
-        <h2 class="h5 fw-bold mb-3">Adicionar participante</h2>
-        <p class="text-muted small">
+        <h2 class="h5 fw-bold mb-2">Adicionar participante</h2>
+        <p class="text-muted-xmas small mb-3">
           Cadastre entre {{ min_participantes }} e {{ max_participantes }} pessoas.
           O celular precisa ter DDD (10 ou 11 dígitos) e não pode se repetir na sala.
         </p>
@@ -59,10 +74,10 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
 
           <div class="mb-3">
-            <label for="nome" class="form-label fw-semibold">Nome</label>
+            <label for="nome" class="form-label form-label-xmas">Nome</label>
             <input
               type="text"
-              class="form-control"
+              class="form-control form-control-xmas"
               id="nome"
               name="nome"
               required
@@ -72,11 +87,11 @@
             >
           </div>
 
-          <div class="mb-3">
-            <label for="celular" class="form-label fw-semibold">Celular (WhatsApp)</label>
+          <div class="mb-4">
+            <label for="celular" class="form-label form-label-xmas">Celular (WhatsApp)</label>
             <input
               type="tel"
-              class="form-control"
+              class="form-control form-control-xmas"
               id="celular"
               name="celular"
               required
@@ -88,7 +103,7 @@
 
           <button
             type="submit"
-            class="btn btn-xmas-green w-100 fw-semibold"
+            class="btn btn-xmas-green btn-pill w-100"
             {% if participantes|length >= max_participantes %}disabled{% endif %}
           >
             + Adicionar participante
@@ -99,45 +114,50 @@
   </div>
 
   <div class="col-lg-7">
-    <div class="card card-xmas card-xmas-green h-100">
+    <div class="card card-xmas card-xmas-snow h-100">
       <div class="card-body p-4 d-flex flex-column">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <h2 class="h5 fw-bold mb-0">Revisão dos participantes</h2>
-          <span class="badge {% if participantes|length >= min_participantes %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+          <h2 class="h5 fw-bold mb-0">Participantes</h2>
+          <span class="badge-status {% if participantes|length >= min_participantes %}badge-status-seen{% else %}badge-status-pending{% endif %}">
             {{ participantes|length }} / {{ max_participantes }}
           </span>
         </div>
 
-        <div class="alert alert-info small py-2 mb-3">
+        <div class="gold-callout small py-2 px-3 mb-3">
           ⚠️ <strong>Confira os números</strong> antes de sortear. Depois do sorteio a lista fica travada.
         </div>
 
         {% if participantes %}
-          <ul class="list-group mb-4">
+          <div class="d-grid gap-2 mb-4">
             {% for p in participantes %}
-              <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
-                <div>
-                  <div class="fw-semibold">{{ p.nome }}</div>
-                  <div class="text-muted small">{{ p.celular_formatado }}</div>
+              <div class="participant-card d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div class="d-flex align-items-center gap-3">
+                  <span class="avatar-circle avatar-tone-{{ loop.index0 % 4 }}" aria-hidden="true">
+                    {{ p.iniciais }}
+                  </span>
+                  <div>
+                    <div class="fw-semibold">{{ p.nome }}</div>
+                    <div class="text-muted-xmas small">{{ p.celular_formatado }}</div>
+                  </div>
                 </div>
                 <form
                   method="post"
                   action="{{ url_for('remover_participante_rota', token=token_org, participante_id=p.id) }}"
                 >
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                  <button type="submit" class="btn btn-outline-danger btn-sm">Remover</button>
+                  <button type="submit" class="btn btn-xmas-outline btn-pill">Remover</button>
                 </form>
-              </li>
+              </div>
             {% endfor %}
-          </ul>
+          </div>
         {% else %}
-          <div class="text-center text-muted py-4 my-auto">
-            <div class="fs-2 mb-2">🎁</div>
+          <div class="text-center text-muted-xmas py-4 my-auto">
+            <div class="mx-auto mb-2" style="width: 72px;">{{ svg_presente('w-100 h-auto') }}</div>
             <p class="mb-0">Nenhum participante cadastrado ainda.</p>
           </div>
         {% endif %}
 
-        <div class="mt-auto d-grid gap-2">
+        <div class="mt-auto">
           <form
             method="post"
             action="{{ url_for('sortear_sala_rota', token=token_org) }}"
@@ -146,23 +166,25 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button
               type="submit"
-              class="btn btn-xmas-primary btn-lg w-100 fw-semibold"
+              class="btn btn-xmas-primary btn-pill w-100"
               {% if participantes|length < min_participantes %}disabled{% endif %}
             >
               🎲 Sortear agora
             </button>
           </form>
 
-          <form
-            method="post"
-            action="{{ url_for('apagar_sala_rota', token=token_org) }}"
-            onsubmit="return confirm('Tem certeza que deseja apagar esta sala agora? Esta ação não pode ser desfeita.');"
-          >
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="btn btn-outline-danger btn-sm w-100">
-              Apagar sala agora
-            </button>
-          </form>
+          <div class="danger-zone">
+            <form
+              method="post"
+              action="{{ url_for('apagar_sala_rota', token=token_org) }}"
+              onsubmit="return confirm('Tem certeza que deseja apagar esta sala agora? Esta ação não pode ser desfeita.');"
+            >
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="btn btn-xmas-outline btn-pill w-100">
+                Apagar sala agora
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>
@@ -170,33 +192,33 @@
 </div>
 
 {% else %}
-<div class="card card-xmas card-xmas-green">
+<div class="card card-xmas">
   <div class="card-body p-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
         <h2 class="h5 fw-bold mb-1">Enviar links pelo WhatsApp</h2>
-        <p class="text-muted small mb-0">
+        <p class="text-muted-xmas small mb-0">
           Por privacidade, nenhum par aparece aqui. Acompanhe apenas quem já abriu o próprio link.
         </p>
       </div>
-      <span class="badge text-bg-success">{{ participantes|length }} participantes</span>
+      <span class="badge-status badge-status-seen">{{ participantes|length }} participantes</span>
     </div>
 
-    <ul class="list-group mb-4">
+    <div class="d-grid gap-3 mb-4">
       {% for p in participantes %}
-        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-2 py-3">
-          <div>
-            <div class="fw-semibold">
+        <div class="participant-card d-flex flex-column flex-sm-row justify-content-between align-items-stretch align-items-sm-center gap-3">
+          <div class="d-flex align-items-center gap-3">
+            <span class="avatar-circle avatar-tone-{{ loop.index0 % 4 }}" aria-hidden="true">
+              {{ p.iniciais }}
+            </span>
+            <div>
+              <div class="fw-semibold">{{ p.nome }}</div>
+              <div class="text-muted-xmas small mb-1">{{ p.celular_formatado }}</div>
               {% if p.visto %}
-                <span title="Já viu" aria-label="Já viu">✅</span>
+                <span class="badge-status badge-status-seen">✅ Já viu</span>
               {% else %}
-                <span title="Ainda não viu" aria-label="Ainda não viu">⏳</span>
+                <span class="badge-status badge-status-pending">⏳ Ainda não viu</span>
               {% endif %}
-              {{ p.nome }}
-            </div>
-            <div class="text-muted small">
-              {{ p.celular_formatado }} •
-              {% if p.visto %}já viu{% else %}ainda não viu{% endif %}
             </div>
           </div>
 
@@ -204,36 +226,40 @@
             href="{{ p.wa_url }}"
             target="_blank"
             rel="noopener noreferrer"
-            class="btn {% if p.visto %}btn-outline-success{% else %}btn-success{% endif %} btn-sm fw-semibold"
+            class="btn btn-whatsapp btn-pill flex-shrink-0"
           >
-            💬 Enviar no WhatsApp
+            {{ svg_whatsapp('btn-whatsapp-icon') }}
+            <span>Enviar no WhatsApp</span>
           </a>
-        </li>
+        </div>
       {% endfor %}
-    </ul>
+    </div>
 
-    <div class="d-flex flex-wrap gap-2 justify-content-between">
-      <form
-        method="post"
-        action="{{ url_for('resortear_sala_rota', token=token_org) }}"
-        onsubmit="return confirm('Tem certeza? Sortear de novo invalida TODOS os links anteriores e gera novos pares.');"
-      >
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit" class="btn btn-warning fw-semibold">
-          🔄 Sortear de novo
-        </button>
-      </form>
+    <div class="danger-zone">
+      <div class="small text-muted-xmas mb-2">Ações da sala</div>
+      <div class="d-flex flex-column flex-sm-row flex-wrap gap-2 justify-content-between">
+        <form
+          method="post"
+          action="{{ url_for('resortear_sala_rota', token=token_org) }}"
+          onsubmit="return confirm('Tem certeza? Sortear de novo invalida TODOS os links anteriores e gera novos pares.');"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-xmas-outline btn-pill w-100">
+            🔄 Sortear de novo
+          </button>
+        </form>
 
-      <form
-        method="post"
-        action="{{ url_for('apagar_sala_rota', token=token_org) }}"
-        onsubmit="return confirm('Tem certeza que deseja apagar esta sala e todos os dados agora?');"
-      >
-        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-        <button type="submit" class="btn btn-outline-danger fw-semibold">
-          🗑️ Apagar sala agora
-        </button>
-      </form>
+        <form
+          method="post"
+          action="{{ url_for('apagar_sala_rota', token=token_org) }}"
+          onsubmit="return confirm('Tem certeza que deseja apagar esta sala e todos os dados agora?');"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-xmas-outline btn-pill w-100">
+            🗑️ Apagar sala agora
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 </div>
@@ -246,14 +272,18 @@ function copiarLinkOrg() {
   const input = document.getElementById('link-organizador');
   const btn = document.getElementById('btn-copiar-org');
   if (!input) return;
-  navigator.clipboard.writeText(input.value).then(() => {
-    if (btn) {
-      btn.textContent = 'Copiado!';
-      setTimeout(() => { btn.textContent = 'Copiar link'; }, 2000);
-    }
-  }).catch(() => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(input.value).then(() => {
+      if (btn) {
+        btn.textContent = 'Copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar'; }, 2000);
+      }
+    }).catch(() => {
+      input.select();
+    });
+  } else {
     input.select();
-  });
+  }
 }
 </script>
 {% endblock %}

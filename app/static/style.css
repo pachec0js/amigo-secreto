@@ -1,75 +1,661 @@
 :root {
-  --xmas-red: #bb2528;
-  --xmas-red-dark: #8e1b1d;
-  --xmas-green: #165b33;
-  --xmas-green-dark: #0f4224;
-  --xmas-gold: #f8b229;
-  --xmas-cream: #faf6ee;
+  --xmas-red: #C8102E;
+  --xmas-red-dark: #8E0B20;
+  --xmas-green: #1F5E3B;
+  --xmas-green-dark: #154229;
+  --xmas-cream: #FFF9F2;
+  --xmas-white: #FFFFFF;
+  --xmas-snow: #DCEFF5;
+  --xmas-gold: #E8B04A;
+  --xmas-gold-soft: #FDF3DC;
+  --xmas-ink: #231F20;
+  --xmas-muted: #59504B;
+  --xmas-border: #E8DDD3;
+  --xmas-whatsapp: #25D366;
+  --xmas-whatsapp-hover: #1EB958;
+  --xmas-whatsapp-ink: #0A2916;
+  --radius-card: 24px;
+  --radius-hero: 28px;
+  --shadow-soft: 0 12px 32px rgba(142, 11, 32, 0.08);
+}
+
+html {
+  font-size: 16px;
 }
 
 body {
-  background: linear-gradient(180deg, #faf6ee 0%, #f1eadc 100%);
+  background-color: var(--xmas-cream);
+  background-image: linear-gradient(180deg, #FFF9F2 0%, #FFFFFF 48%, #FFF9F2 100%);
   min-height: 100vh;
-  color: #1f2937;
+  color: var(--xmas-ink);
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.55;
+  position: relative;
+  overflow-x: hidden;
 }
 
-.navbar-xmas {
-  background: linear-gradient(90deg, var(--xmas-green-dark), var(--xmas-green));
-  border-bottom: 3px solid var(--xmas-gold);
+h1, h2, h3, h4, .font-serif {
+  font-family: 'Fraunces', Georgia, serif;
+  color: var(--xmas-ink);
+  letter-spacing: -0.01em;
 }
 
+.font-script,
+.brand-script {
+  font-family: 'Dancing Script', cursive;
+}
+
+.text-muted-xmas {
+  color: var(--xmas-muted) !important;
+}
+
+/* Neve sutil em CSS puro */
+.snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.snow-layer::before,
+.snow-layer::after {
+  content: "";
+  position: absolute;
+  inset: -120px 0 0 0;
+  background-repeat: repeat;
+}
+
+.snow-layer::before {
+  background-image:
+    radial-gradient(3px 3px at 24px 32px, rgba(138, 187, 208, 0.45) 50%, transparent 55%),
+    radial-gradient(4px 4px at 110px 88px, rgba(220, 239, 245, 0.85) 50%, transparent 55%),
+    radial-gradient(2.5px 2.5px at 190px 44px, rgba(138, 187, 208, 0.35) 50%, transparent 55%);
+  background-size: 240px 220px;
+  animation: snow-drift 26s linear infinite;
+}
+
+.snow-layer::after {
+  background-image:
+    radial-gradient(3.5px 3.5px at 70px 140px, rgba(220, 239, 245, 0.75) 50%, transparent 55%),
+    radial-gradient(2.5px 2.5px at 165px 25px, rgba(138, 187, 208, 0.35) 50%, transparent 55%),
+    radial-gradient(4px 4px at 250px 175px, rgba(220, 239, 245, 0.7) 50%, transparent 55%);
+  background-size: 300px 260px;
+  animation: snow-drift-slow 38s linear infinite;
+}
+
+@keyframes snow-drift {
+  0% {
+    transform: translate3d(0, -40px, 0);
+  }
+  100% {
+    transform: translate3d(24px, 220px, 0);
+  }
+}
+
+@keyframes snow-drift-slow {
+  0% {
+    transform: translate3d(0, -60px, 0);
+  }
+  100% {
+    transform: translate3d(-20px, 260px, 0);
+  }
+}
+
+.site-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* Cabeçalho */
+.site-header {
+  background: rgba(255, 249, 242, 0.92);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(200, 16, 46, 0.1);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  text-decoration: none;
+  color: var(--xmas-red);
+  border-radius: 9999px;
+}
+
+.brand-link:hover,
+.brand-link:focus-visible {
+  color: var(--xmas-red-dark);
+}
+
+.brand-link:focus-visible {
+  outline: 3px solid var(--xmas-red);
+  outline-offset: 2px;
+}
+
+.brand-script {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.brand-hat {
+  width: 34px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+/* Hero principal */
+.hero-xmas {
+  background: linear-gradient(135deg, var(--xmas-red) 0%, var(--xmas-red-dark) 100%);
+  color: var(--xmas-white);
+  border-radius: var(--radius-hero);
+  box-shadow: 0 18px 40px rgba(142, 11, 32, 0.22);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-xmas h1,
+.hero-xmas .hero-logo {
+  color: var(--xmas-white);
+}
+
+.hero-logo {
+  font-family: 'Dancing Script', cursive;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.hero-subtitle {
+  font-size: clamp(1.05rem, 2.5vw, 1.2rem);
+  color: rgba(255, 255, 255, 0.95);
+  max-width: 34ch;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--xmas-white);
+  border-radius: 9999px;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.hero-art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.hero-art svg {
+  filter: drop-shadow(0 10px 16px rgba(35, 31, 32, 0.18));
+}
+
+.hero-hills {
+  display: block;
+  width: 100%;
+  height: 36px;
+  margin-bottom: -1px;
+}
+
+/* Cartões */
 .card-xmas {
-  border: 1px solid #e5dccb;
-  border-top: 4px solid var(--xmas-red);
-  border-radius: 1rem;
-  box-shadow: 0 10px 25px rgba(22, 91, 51, 0.08);
+  background: var(--xmas-white);
+  border: 1px solid var(--xmas-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
 }
 
-.card-xmas-green {
-  border-top-color: var(--xmas-green);
+.card-xmas-snow {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFC 100%);
+  border-color: #C7E3ED;
 }
 
 .card-xmas-gold {
-  border-top-color: var(--xmas-gold);
+  border-color: var(--xmas-gold);
+  box-shadow: 0 12px 30px rgba(232, 176, 74, 0.15);
+}
+
+.step-card {
+  background: var(--xmas-white);
+  border: 1px solid var(--xmas-border);
+  border-radius: 20px;
+  padding: 1.25rem;
+  height: 100%;
+  box-shadow: 0 6px 20px rgba(35, 31, 32, 0.04);
+}
+
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  background: var(--xmas-snow);
+  color: var(--xmas-green);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+/* Botões pílula e alvos >= 44px */
+.btn-pill {
+  border-radius: 9999px !important;
+  min-height: 46px;
+  padding: 0.6rem 1.35rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.12s ease, color 0.18s ease;
+}
+
+.btn-pill:active {
+  transform: translateY(1px);
+}
+
+.btn-pill:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--xmas-gold);
+  outline-offset: 2px;
+  box-shadow: none;
 }
 
 .btn-xmas-primary {
   background-color: var(--xmas-red);
-  border-color: var(--xmas-red);
-  color: #ffffff;
+  border: 2px solid var(--xmas-red);
+  color: var(--xmas-white);
 }
 
 .btn-xmas-primary:hover,
 .btn-xmas-primary:focus {
   background-color: var(--xmas-red-dark);
   border-color: var(--xmas-red-dark);
-  color: #ffffff;
+  color: var(--xmas-white);
+}
+
+.btn-xmas-primary:disabled {
+  background-color: #D8949F;
+  border-color: #D8949F;
+  color: #FFFFFF;
+  opacity: 0.85;
+}
+
+.btn-xmas-outline {
+  background-color: var(--xmas-white);
+  border: 2px solid var(--xmas-red);
+  color: var(--xmas-red-dark);
+}
+
+.btn-xmas-outline:hover,
+.btn-xmas-outline:focus {
+  background-color: var(--xmas-red);
+  border-color: var(--xmas-red);
+  color: var(--xmas-white);
 }
 
 .btn-xmas-green {
   background-color: var(--xmas-green);
-  border-color: var(--xmas-green);
-  color: #ffffff;
+  border: 2px solid var(--xmas-green);
+  color: var(--xmas-white);
 }
 
 .btn-xmas-green:hover,
 .btn-xmas-green:focus {
   background-color: var(--xmas-green-dark);
   border-color: var(--xmas-green-dark);
-  color: #ffffff;
+  color: var(--xmas-white);
 }
 
+.btn-xmas-green:disabled {
+  background-color: #88AE99;
+  border-color: #88AE99;
+  color: #FFFFFF;
+}
+
+.btn-xmas-green-outline {
+  background-color: var(--xmas-white);
+  border: 2px solid var(--xmas-green);
+  color: var(--xmas-green);
+}
+
+.btn-xmas-green-outline:hover,
+.btn-xmas-green-outline:focus {
+  background-color: var(--xmas-green);
+  border-color: var(--xmas-green);
+  color: var(--xmas-white);
+}
+
+.btn-whatsapp {
+  background-color: var(--xmas-whatsapp);
+  border: 2px solid var(--xmas-whatsapp);
+  color: var(--xmas-whatsapp-ink);
+}
+
+.btn-whatsapp:hover,
+.btn-whatsapp:focus {
+  background-color: var(--xmas-whatsapp-hover);
+  border-color: var(--xmas-whatsapp-hover);
+  color: var(--xmas-whatsapp-ink);
+}
+
+.btn-whatsapp-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* Inputs grandes com foco forte */
+.form-label-xmas {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--xmas-ink);
+  margin-bottom: 0.4rem;
+}
+
+.form-control-xmas {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 2px solid #DED2C7;
+  padding: 0.65rem 0.95rem;
+  font-size: 1rem;
+  color: var(--xmas-ink);
+  background-color: var(--xmas-white);
+}
+
+.form-control-xmas:focus {
+  border-color: var(--xmas-red);
+  box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.16);
+  outline: none;
+}
+
+.form-control-digits {
+  min-height: 64px;
+  border-radius: 18px;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  text-align: center;
+  padding-left: 1.25rem;
+}
+
+/* Faixa discreta de link no painel */
+.link-ribbon {
+  background: var(--xmas-snow);
+  border: 1px solid #BCDCE8;
+  border-radius: 18px;
+  padding: 0.75rem 1rem;
+}
+
+.link-ribbon-input {
+  min-height: 44px;
+  border-radius: 9999px;
+  border: 1px solid #B3D5E2;
+  background: var(--xmas-white);
+  font-size: 0.85rem;
+  padding: 0.45rem 0.9rem;
+  color: var(--xmas-ink);
+}
+
+.link-ribbon-input:focus {
+  border-color: var(--xmas-green);
+  box-shadow: 0 0 0 3px rgba(31, 94, 59, 0.18);
+  outline: none;
+}
+
+/* Participantes */
+.participant-card {
+  background: var(--xmas-white);
+  border: 1px solid var(--xmas-border);
+  border-radius: 20px;
+  padding: 0.9rem 1rem;
+  box-shadow: 0 4px 14px rgba(35, 31, 32, 0.04);
+}
+
+.avatar-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--xmas-white);
+  flex-shrink: 0;
+}
+
+.avatar-tone-0 { background-color: var(--xmas-red); }
+.avatar-tone-1 { background-color: var(--xmas-green); }
+.avatar-tone-2 { background-color: var(--xmas-red-dark); }
+.avatar-tone-3 { background-color: #966314; }
+
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 9999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.badge-status-seen {
+  background: #E4F5EB;
+  color: #134A2B;
+  border: 1px solid #A8DBC0;
+}
+
+.badge-status-pending {
+  background: var(--xmas-gold-soft);
+  color: #5C3D0A;
+  border: 1px solid var(--xmas-gold);
+}
+
+.badge-info-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--xmas-cream);
+  border: 1px solid var(--xmas-border);
+  border-radius: 9999px;
+  padding: 0.3rem 0.8rem;
+  font-size: 0.86rem;
+  color: var(--xmas-ink);
+}
+
+/* Aviso dourado "só uma vez" */
+.gold-callout {
+  background: var(--xmas-gold-soft);
+  border: 2px solid var(--xmas-gold);
+  border-radius: 20px;
+  padding: 1.15rem 1.25rem;
+  color: #3D2805;
+}
+
+/* Caixa de revelação + presente animado + confete/neve leve */
 .reveal-box {
-  background: linear-gradient(135deg, #165b33 0%, #0f4224 100%);
-  color: #ffffff;
+  background: linear-gradient(145deg, var(--xmas-red) 0%, var(--xmas-red-dark) 100%);
+  color: var(--xmas-white);
   border: 3px solid var(--xmas-gold);
-  border-radius: 1rem;
+  border-radius: 26px;
   padding: 2rem 1.25rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 18px 38px rgba(142, 11, 32, 0.25);
+}
+
+.reveal-content {
+  position: relative;
+  z-index: 2;
 }
 
 .reveal-name {
-  color: var(--xmas-gold);
-  font-size: clamp(1.75rem, 5vw, 2.5rem);
-  font-weight: 800;
+  font-family: 'Dancing Script', cursive;
+  color: var(--xmas-white);
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.15;
   word-break: break-word;
+  text-shadow: 0 2px 10px rgba(35, 31, 32, 0.25);
+}
+
+.gift-svg-animated {
+  width: 108px;
+  height: 108px;
+}
+
+.gift-svg-animated .gift-lid {
+  transform-box: fill-box;
+  transform-origin: 18px 42px;
+  animation: gift-open 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.gift-svg-animated .gift-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sparkle-pop 0.95s ease-out forwards;
+}
+
+@keyframes gift-open {
+  0% {
+    transform: translateY(0) rotate(0deg);
+  }
+  55% {
+    transform: translateY(-14px) rotate(-14deg);
+  }
+  100% {
+    transform: translateY(-10px) rotate(-10deg);
+  }
+}
+
+@keyframes sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) translateY(10px);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-2px);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.confetti-dot {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  opacity: 0.85;
+  animation: confetti-fall 4.5s linear infinite;
+}
+
+.confetti-dot.c1 { left: 10%; background: var(--xmas-gold); animation-delay: 0s; }
+.confetti-dot.c2 { left: 24%; background: var(--xmas-snow); animation-delay: 0.8s; width: 6px; height: 6px; }
+.confetti-dot.c3 { left: 40%; background: var(--xmas-white); animation-delay: 1.5s; }
+.confetti-dot.c4 { left: 58%; background: var(--xmas-gold); animation-delay: 0.4s; width: 7px; height: 7px; }
+.confetti-dot.c5 { left: 74%; background: var(--xmas-snow); animation-delay: 1.9s; }
+.confetti-dot.c6 { left: 88%; background: var(--xmas-white); animation-delay: 1.1s; width: 6px; height: 6px; }
+
+@keyframes confetti-fall {
+  0% {
+    transform: translateY(-10px) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(340px) translateX(14px) rotate(180deg);
+    opacity: 0;
+  }
+}
+
+/* Zona de ações perigosas */
+.danger-zone {
+  border-top: 1px dashed #E0C5C9;
+  padding-top: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+/* Alertas mais suaves e botão fechar >= 44px */
+.alert-xmas {
+  border-radius: 18px;
+  border-width: 1px;
+}
+
+.alert-dismissible .btn-close {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+/* Rodapé com colinas */
+.footer-hills-wrap {
+  margin-top: auto;
+}
+
+.footer-hills {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-bottom: -1px;
+}
+
+.site-footer {
+  background: var(--xmas-white);
+  color: var(--xmas-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer::before,
+  .snow-layer::after,
+  .gift-svg-animated .gift-lid,
+  .gift-svg-animated .gift-sparkle,
+  .confetti-dot {
+    animation: none !important;
+  }
+
+  .confetti-layer {
+    display: none;
+  }
+
+  .gift-svg-animated .gift-lid {
+    transform: translateY(-10px) rotate(-10deg);
+  }
+
+  .btn-pill {
+    transition: none;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .hero-xmas {
+    border-radius: 22px;
+  }
+
+  .card-xmas {
+    border-radius: 20px;
+  }
 }
