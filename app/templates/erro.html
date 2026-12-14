@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Link indisponível — Amigo Secreto Natalino{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 520px;">
+  <div class="card card-xmas">
+    <div class="card-body p-4 text-center">
+      <div class="fs-1 mb-2">🎄</div>
+      <h1 class="h4 fw-bold mb-3">{{ mensagem or "Link inválido ou expirado." }}</h1>
+      <p class="text-muted small mb-4">
+        Verifique se o endereço foi copiado por completo ou peça para quem organizou enviar novamente.
+      </p>
+      <a href="{{ url_for('index') }}" class="btn btn-xmas-green fw-semibold">
+        Criar uma nova sala
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

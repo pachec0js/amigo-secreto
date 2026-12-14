@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: amigo-secreto
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: CRON_TOKEN
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"

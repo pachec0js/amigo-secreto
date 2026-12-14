@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}{{ sala.evento }} — Seu Amigo Secreto{% endblock %}
+
+{% block content %}
+<div class="mx-auto" style="max-width: 540px;">
+  <div class="card card-xmas">
+    <div class="card-body p-4 text-center">
+      <div class="text-muted small mb-1">{{ sala.evento }}</div>
+      <h1 class="h4 fw-bold mb-3">Olá, {{ participante.nome }}! 🎄</h1>
+
+      {% if estado == 'ja_visto' %}
+        <div class="alert alert-warning mb-0 text-start">
+          <strong>Este link já foi aberto.</strong> Se não foi você, avise quem organizou para sortear de novo.
+        </div>
+
+      {% elif estado == 'bloqueado' %}
+        <div class="alert alert-danger mb-0 text-start">
+          <strong>Muitas tentativas erradas.</strong> Este link foi bloqueado temporariamente por 15 minutos por segurança.
+        </div>
+
+      {% elif estado == 'digitos' %}
+        <p class="text-muted small mb-4">
+          Para confirmar que é você, digite os <strong>4 últimos dígitos do seu celular</strong>.
+        </p>
+        <form method="post" action="{{ request.path }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="acao" value="verificar">
+
+          <div class="mb-3 mx-auto" style="max-width: 220px;">
+            <label for="ultimos_4" class="form-label visually-hidden">4 últimos dígitos do celular</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              pattern="\d{4}"
+              minlength="4"
+              maxlength="4"
+              autocomplete="off"
+              required
+              class="form-control form-control-lg text-center fw-bold fs-3"
+              id="ultimos_4"
+              name="ultimos_4"
+              placeholder="0000"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-xmas-green btn-lg w-100 fw-semibold">
+            Continuar
+          </button>
+        </form>
+
+      {% elif estado == 'confirmar' %}
+        <div class="alert alert-warning fw-semibold mb-4">
+          ⚠️ Você só verá isto UMA vez. Prepare-se para anotar!
+        </div>
+        <form method="post" action="{{ request.path }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="acao" value="revelar">
+          <input type="hidden" name="ultimos_4" value="{{ ultimos_4 }}">
+          <button type="submit" class="btn btn-xmas-primary btn-lg w-100 fw-semibold">
+            🎁 Revelar quem eu tirei
+          </button>
+        </form>
+
+      {% elif estado == 'revelado' %}
+        <div
+          id="cartao-dados"
+          data-sorteado="{{ nome_sorteado }}"
+          data-evento="{{ sala.evento }}"
+          data-participante="{{ participante.nome }}"
+          data-valor="{{ sala.valor or '' }}"
+          data-data="{{ sala.data_troca.strftime('%d/%m/%Y') if sala.data_troca else '' }}"
+          data-local="{{ sala.local or '' }}"
+        ></div>
+
+        <div class="reveal-box mb-4">
+          <div class="small text-uppercase opacity-75 mb-2">Você tirou</div>
+          <div class="reveal-name mb-2" id="nome-sorteado">{{ nome_sorteado }}</div>
+          {% if sala.valor or sala.data_troca or sala.local %}
+            <div class="small opacity-75 mt-2">
+              {% if sala.valor %}<div>Valor: {{ sala.valor }}</div>{% endif %}
+              {% if sala.data_troca %}<div>Data: {{ sala.data_troca.strftime('%d/%m/%Y') }}</div>{% endif %}
+              {% if sala.local %}<div>Local: {{ sala.local }}</div>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="d-grid gap-2 mb-3">
+          <button type="button" class="btn btn-xmas-green btn-lg fw-semibold" id="btn-copiar-nome" onclick="copiarNome()">
+            📋 Copiar nome
+          </button>
+          <button type="button" class="btn btn-outline-dark fw-semibold" onclick="salvarImagem()">
+            🖼️ Salvar imagem
+          </button>
+        </div>
+
+        <p class="text-muted small mb-0">
+          Este link agora está marcado como usado e não poderá ser aberto novamente.
+        </p>
+
+        <canvas id="cartao-canvas" width="900" height="560" class="d-none" aria-hidden="true"></canvas>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if estado == 'revelado' %}
+<script>
+function copiarNome() {
+  const dados = document.getElementById('cartao-dados');
+  const btn = document.getElementById('btn-copiar-nome');
+  if (!dados) return;
+  navigator.clipboard.writeText(dados.dataset.sorteado || '').then(() => {
+    if (btn) {
+      btn.textContent = '✅ Nome copiado!';
+      setTimeout(() => { btn.textContent = '📋 Copiar nome'; }, 2000);
+    }
+  });
+}
+
+function salvarImagem() {
+  const dados = document.getElementById('cartao-dados');
+  const canvas = document.getElementById('cartao-canvas');
+  if (!dados || !canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const w = canvas.width;
+  const h = canvas.height;
+
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#0f4224');
+  grad.addColorStop(1, '#165b33');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#f8b229';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(24, 24, w - 48, h - 48);
+
+  ctx.fillStyle = '#bb2528';
+  ctx.fillRect(29, 29, w - 58, 14);
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+  const estrelas = [[95, 110], [805, 115], [120, 445], [785, 455], [450, 75]];
+  for (const [sx, sy] of estrelas) {
+    ctx.beginPath();
+    ctx.arc(sx, sy, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#f8b229';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText('AMIGO SECRETO NATALINO', w / 2, 115);
+
+  ctx.fillStyle = '#faf6ee';
+  ctx.font = '24px sans-serif';
+  ctx.fillText(dados.dataset.evento || '', w / 2, 160);
+
+  ctx.fillStyle = 'rgba(250, 246, 238, 0.85)';
+  ctx.font = '22px sans-serif';
+  ctx.fillText((dados.dataset.participante || '') + ', você tirou:', w / 2, 235);
+
+  ctx.fillStyle = '#f8b229';
+  ctx.font = 'bold 54px sans-serif';
+  ctx.fillText(dados.dataset.sorteado || '', w / 2, 315, w - 120);
+
+  const detalhes = [];
+  if (dados.dataset.valor) detalhes.push('Valor: ' + dados.dataset.valor);
+  if (dados.dataset.data) detalhes.push('Data: ' + dados.dataset.data);
+  if (dados.dataset.local) detalhes.push('Local: ' + dados.dataset.local);
+
+  if (detalhes.length > 0) {
+    ctx.fillStyle = '#faf6ee';
+    ctx.font = '21px sans-serif';
+    ctx.fillText(detalhes.join('  •  '), w / 2, 415, w - 120);
+  }
+
+  ctx.fillStyle = 'rgba(250, 246, 238, 0.65)';
+  ctx.font = '17px sans-serif';
+  ctx.fillText('Guarde este cartão em segredo!', w / 2, 495);
+
+  const link = document.createElement('a');
+  link.download = 'amigo-secreto.png';
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+</script>
+{% endif %}
+{% endblock %}

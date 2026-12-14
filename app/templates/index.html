@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Criar Sala — Amigo Secreto Natalino{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-6">
+    <div class="card card-xmas card-xmas-green h-100">
+      <div class="card-body p-4">
+        <span class="badge text-bg-success mb-2">Grátis e sem cadastro</span>
+        <h1 class="h3 fw-bold mb-3">Organize seu Amigo Secreto pelo WhatsApp</h1>
+        <p class="text-muted">
+          Crie uma sala em segundos, adicione os participantes e envie um link secreto para cada pessoa.
+          Cada link mostra <strong>só quem a pessoa tirou, uma única vez</strong>.
+        </p>
+        <ul class="list-unstyled small mb-0 d-grid gap-2">
+          <li>🎁 <strong>Privacidade total:</strong> nem quem organiza vê os pares sorteados.</li>
+          <li>📱 <strong>WhatsApp direto:</strong> mensagem pronta com um toque, sem instalar nada.</li>
+          <li>🔒 <strong>Proteção por celular:</strong> confirmação pelos 4 últimos dígitos.</li>
+          <li>🧹 <strong>Limpeza automática:</strong> a sala é apagada após a troca.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card card-xmas">
+      <div class="card-body p-4">
+        <h2 class="h4 fw-bold mb-3">Criar nova sala</h2>
+        <form method="post" action="{{ url_for('index') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+          <div class="mb-3">
+            <label for="evento" class="form-label fw-semibold">
+              Nome do evento <span class="text-danger">*</span>
+            </label>
+            <input
+              type="text"
+              class="form-control"
+              id="evento"
+              name="evento"
+              required
+              maxlength="{{ max_evento_len }}"
+              value="{{ form.get('evento', '') }}"
+              placeholder="Ex.: Natal da Família 2026"
+            >
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <label for="valor" class="form-label fw-semibold">Valor sugerido</label>
+              <input
+                type="text"
+                class="form-control"
+                id="valor"
+                name="valor"
+                maxlength="{{ max_valor_len }}"
+                value="{{ form.get('valor', '') }}"
+                placeholder="Ex.: R$ 50,00"
+              >
+            </div>
+            <div class="col-sm-6">
+              <label for="data_troca" class="form-label fw-semibold">Data da troca</label>
+              <input
+                type="date"
+                class="form-control"
+                id="data_troca"
+                name="data_troca"
+                value="{{ form.get('data_troca', '') }}"
+              >
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <label for="local" class="form-label fw-semibold">Local</label>
+            <input
+              type="text"
+              class="form-control"
+              id="local"
+              name="local"
+              maxlength="{{ max_local_len }}"
+              value="{{ form.get('local', '') }}"
+              placeholder="Ex.: Casa da Vó Maria"
+            >
+          </div>
+
+          <button type="submit" class="btn btn-xmas-primary btn-lg w-100 fw-semibold">
+            🎄 Criar sala
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

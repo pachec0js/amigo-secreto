@@ -1,0 +1,75 @@
+:root {
+  --xmas-red: #bb2528;
+  --xmas-red-dark: #8e1b1d;
+  --xmas-green: #165b33;
+  --xmas-green-dark: #0f4224;
+  --xmas-gold: #f8b229;
+  --xmas-cream: #faf6ee;
+}
+
+body {
+  background: linear-gradient(180deg, #faf6ee 0%, #f1eadc 100%);
+  min-height: 100vh;
+  color: #1f2937;
+}
+
+.navbar-xmas {
+  background: linear-gradient(90deg, var(--xmas-green-dark), var(--xmas-green));
+  border-bottom: 3px solid var(--xmas-gold);
+}
+
+.card-xmas {
+  border: 1px solid #e5dccb;
+  border-top: 4px solid var(--xmas-red);
+  border-radius: 1rem;
+  box-shadow: 0 10px 25px rgba(22, 91, 51, 0.08);
+}
+
+.card-xmas-green {
+  border-top-color: var(--xmas-green);
+}
+
+.card-xmas-gold {
+  border-top-color: var(--xmas-gold);
+}
+
+.btn-xmas-primary {
+  background-color: var(--xmas-red);
+  border-color: var(--xmas-red);
+  color: #ffffff;
+}
+
+.btn-xmas-primary:hover,
+.btn-xmas-primary:focus {
+  background-color: var(--xmas-red-dark);
+  border-color: var(--xmas-red-dark);
+  color: #ffffff;
+}
+
+.btn-xmas-green {
+  background-color: var(--xmas-green);
+  border-color: var(--xmas-green);
+  color: #ffffff;
+}
+
+.btn-xmas-green:hover,
+.btn-xmas-green:focus {
+  background-color: var(--xmas-green-dark);
+  border-color: var(--xmas-green-dark);
+  color: #ffffff;
+}
+
+.reveal-box {
+  background: linear-gradient(135deg, #165b33 0%, #0f4224 100%);
+  color: #ffffff;
+  border: 3px solid var(--xmas-gold);
+  border-radius: 1rem;
+  padding: 2rem 1.25rem;
+}
+
+.reveal-name {
+  color: var(--xmas-gold);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 800;
+  word-break: break-word;
+}
