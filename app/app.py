@@ -45,6 +45,7 @@ RATE_LIMIT_SALAS_MAX = 10
 RATE_LIMIT_SALAS_JANELA_SEG = 3600
 MAX_TENTATIVAS_DIGITOS = 5
 BLOQUEIO_DIGITOS_MIN = 15
+LIMPEZA_INTERVALO_PADRAO_S = 21600
 
 
 def _parse_bool(valor: str | None, padrao: bool = False) -> bool:
@@ -137,6 +138,7 @@ def create_app(
     app.config["CRON_TOKEN"] = str(
         cfg.get("CRON_TOKEN") if "CRON_TOKEN" in cfg else os.environ.get("CRON_TOKEN", "")
     ).strip()
+    app.config["LIMPEZA_INTERVALO_S"] = LIMPEZA_INTERVALO_PADRAO_S
 
     for chave, valor in cfg.items():
         if chave not in ("SECRET_KEY", "DATABASE_URL", "CRON_TOKEN", "SESSION_COOKIE_SECURE"):
@@ -146,6 +148,9 @@ def create_app(
 
     rate_lock = threading.Lock()
     criacoes_por_ip: dict[str, list[float]] = {}
+    limpeza_lock = threading.Lock()
+    ultima_limpeza: float | None = None
+    limpeza_em_andamento = False
 
     def _ip_cliente() -> str:
         return request.remote_addr or "unknown"
@@ -194,6 +199,36 @@ def create_app(
             or not hmac.compare_digest(token_enviado, token_sessao)
         ):
             abort(400)
+        return None
+
+    @app.before_request
+    def _limpeza_oportunista() -> None:
+        if request.path in ("/healthz", "/tarefas/limpar") or request.path.startswith("/static/"):
+            return None
+
+        nonlocal ultima_limpeza, limpeza_em_andamento
+        agora = time.monotonic()
+        intervalo = float(app.config.get("LIMPEZA_INTERVALO_S", LIMPEZA_INTERVALO_PADRAO_S))
+
+        executar = False
+        with limpeza_lock:
+            if not limpeza_em_andamento and (
+                ultima_limpeza is None or (agora - ultima_limpeza) >= intervalo
+            ):
+                limpeza_em_andamento = True
+                executar = True
+
+        if not executar:
+            return None
+
+        try:
+            repositorio.apagar_expiradas()
+        except Exception as exc:
+            app.logger.error("limpeza automática falhou: %s", type(exc).__name__)
+        finally:
+            with limpeza_lock:
+                ultima_limpeza = time.monotonic()
+                limpeza_em_andamento = False
         return None
 
     @app.after_request

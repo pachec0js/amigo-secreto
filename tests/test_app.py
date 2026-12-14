@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import re
 import secrets
+import threading
 import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 
@@ -523,3 +524,201 @@ def test_integracao_postgres_real() -> None:
         assert sala.evento == "Teste Integração"
     finally:
         repo.apagar_sala(sala.id)
+
+
+def test_limpeza_oportunista_intervalo_e_rotas_ignoradas(monkeypatch: pytest.MonkeyPatch) -> None:
+    agora_mono = 1000.0
+    monkeypatch.setattr("app.app.time.monotonic", lambda: agora_mono)
+
+    repo = MemoriaRepositorio()
+    chamadas = 0
+    original_apagar = repo.apagar_expiradas
+
+    def contar_apagar(agora: datetime | None = None) -> int:
+        nonlocal chamadas
+        chamadas += 1
+        return original_apagar(agora=agora)
+
+    monkeypatch.setattr(repo, "apagar_expiradas", contar_apagar)
+
+    agora_utc = datetime.now(timezone.utc)
+    sala_expirada = repo.criar_sala(
+        token_org_hash=hash_token("org-exp-1"),
+        evento="Sala Expirada 1",
+        valor=None,
+        data_troca=None,
+        local=None,
+        expira_em=agora_utc - timedelta(days=1),
+        agora=agora_utc - timedelta(days=61),
+    )
+    sala_ativa = repo.criar_sala(
+        token_org_hash=hash_token("org-ativa"),
+        evento="Sala Ativa",
+        valor=None,
+        data_troca=None,
+        local=None,
+        expira_em=agora_utc + timedelta(days=30),
+        agora=agora_utc,
+    )
+
+    app, _ = _novo_app(repo)
+    assert app.config["LIMPEZA_INTERVALO_S"] == 21600
+    client = app.test_client()
+
+    # /healthz e /static/ não disparam limpeza
+    assert client.get("/healthz").status_code == 200
+    client.get("/static/nao-existe.css")
+    assert chamadas == 0
+    assert sala_expirada.id in repo._salas
+
+    # Primeira requisição normal dispara limpeza e remove sala vencida
+    assert client.get("/").status_code == 200
+    assert chamadas == 1
+    assert sala_expirada.id not in repo._salas
+    assert sala_ativa.id in repo._salas
+
+    # Nova sala vencida criada depois da primeira limpeza
+    sala_expirada_2 = repo.criar_sala(
+        token_org_hash=hash_token("org-exp-2"),
+        evento="Sala Expirada 2",
+        valor=None,
+        data_troca=None,
+        local=None,
+        expira_em=agora_utc - timedelta(hours=1),
+        agora=agora_utc - timedelta(days=61),
+    )
+
+    # Segunda requisição dentro do intervalo não chama apagar_expiradas novamente
+    agora_mono += 21599.0
+    assert client.get("/").status_code == 200
+    assert chamadas == 1
+    assert sala_expirada_2.id in repo._salas
+
+    # Depois do intervalo (6 horas), a limpeza roda de novo
+    agora_mono += 1.0
+    assert client.get("/").status_code == 200
+    assert chamadas == 2
+    assert sala_expirada_2.id not in repo._salas
+    assert sala_ativa.id in repo._salas
+
+
+def test_limpeza_oportunista_intervalo_configuravel(monkeypatch: pytest.MonkeyPatch) -> None:
+    agora_mono = 500.0
+    monkeypatch.setattr("app.app.time.monotonic", lambda: agora_mono)
+
+    repo = MemoriaRepositorio()
+    chamadas = 0
+
+    def contar_apagar(agora: datetime | None = None) -> int:
+        nonlocal chamadas
+        chamadas += 1
+        return 0
+
+    monkeypatch.setattr(repo, "apagar_expiradas", contar_apagar)
+
+    app = create_app(
+        repositorio=repo,
+        config={
+            "TESTING": True,
+            "SECRET_KEY": SECRET_KEY_TESTE,
+            "CRON_TOKEN": CRON_TOKEN_TESTE,
+            "SESSION_COOKIE_SECURE": False,
+            "LIMPEZA_INTERVALO_S": 60,
+        },
+    )
+    assert app.config["LIMPEZA_INTERVALO_S"] == 60
+    client = app.test_client()
+
+    assert client.get("/").status_code == 200
+    assert chamadas == 1
+
+    agora_mono += 59.0
+    assert client.get("/").status_code == 200
+    assert chamadas == 1
+
+    agora_mono += 1.0
+    assert client.get("/").status_code == 200
+    assert chamadas == 2
+
+
+def test_limpeza_oportunista_erro_nao_quebra_requisicao(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    agora_mono = 2000.0
+    monkeypatch.setattr("app.app.time.monotonic", lambda: agora_mono)
+
+    repo = MemoriaRepositorio()
+    tentativas = 0
+
+    def falhar_primeira(agora: datetime | None = None) -> int:
+        nonlocal tentativas
+        tentativas += 1
+        if tentativas == 1:
+            raise RuntimeError("dados-sensiveis-nao-devem-ir-para-log")
+        return 0
+
+    monkeypatch.setattr(repo, "apagar_expiradas", falhar_primeira)
+
+    app, _ = _novo_app(repo)
+    client = app.test_client()
+
+    with caplog.at_level("ERROR", logger=app.logger.name):
+        resp = client.get("/")
+    assert resp.status_code == 200
+    assert tentativas == 1
+    assert "limpeza automática falhou: RuntimeError" in caplog.text
+    assert "dados-sensiveis" not in caplog.text
+
+    # Dentro do intervalo não tenta novamente
+    agora_mono += 100.0
+    assert client.get("/").status_code == 200
+    assert tentativas == 1
+
+    # No próximo intervalo tenta de novo com sucesso
+    agora_mono += 21600.0
+    assert client.get("/").status_code == 200
+    assert tentativas == 2
+
+
+def test_limpeza_oportunista_concorrente_nao_espera(monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = MemoriaRepositorio()
+    iniciou = threading.Event()
+    liberar = threading.Event()
+    chamadas = 0
+    chamadas_lock = threading.Lock()
+
+    def apagar_lento(agora: datetime | None = None) -> int:
+        nonlocal chamadas
+        with chamadas_lock:
+            chamadas += 1
+        iniciou.set()
+        assert liberar.wait(timeout=5.0)
+        return 0
+
+    monkeypatch.setattr(repo, "apagar_expiradas", apagar_lento)
+    app, _ = _novo_app(repo)
+
+    status_threads: list[int] = []
+
+    def fazer_req() -> None:
+        with app.test_client() as c:
+            r = c.get("/")
+            status_threads.append(r.status_code)
+
+    t1 = threading.Thread(target=fazer_req)
+    t1.start()
+    assert iniciou.wait(timeout=5.0)
+
+    # Segunda thread deve responder sem esperar t1 terminar a limpeza
+    t2 = threading.Thread(target=fazer_req)
+    t2.start()
+    t2.join(timeout=2.0)
+    assert not t2.is_alive()
+
+    liberar.set()
+    t1.join(timeout=5.0)
+    assert not t1.is_alive()
+
+    assert status_threads == [200, 200]
+    assert chamadas == 1

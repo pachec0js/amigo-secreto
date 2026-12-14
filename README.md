@@ -30,7 +30,7 @@ Aplicação web pública em Flask + Postgres (Supabase) para organizar sorteios 
   - Bloqueio de 15 minutos após 5 erros nos 4 últimos dígitos do celular.
   - Cabeçalhos `X-Robots-Tag: noindex, nofollow` e `Cache-Control: no-store` em `/o/` e `/v/`.
   - Logs de acesso do Gunicorn configurados sem path/query (`%(m)s`), para nunca registrar tokens secretos.
-- **Expiração automática**: `expira_em` é `data_troca + 30 dias` (ou `criada_em + 60 dias` quando não há data). Toda leitura ignora salas expiradas.
+- **Expiração automática**: `expira_em` é `data_troca + 30 dias` (ou `criada_em + 60 dias` quando não há data). Toda leitura ignora salas expiradas, e a limpeza roda sozinha dentro do app a cada 6 h de uso.
 
 ---
 
@@ -100,14 +100,11 @@ O sorteio usa **ciclo único fechado**:
 
 ---
 
-## Cron de limpeza (`POST /tarefas/limpar`)
+## Limpeza automática e rota opcional (`POST /tarefas/limpar`)
 
-A rota `POST /tarefas/limpar` remove salas com `expira_em <= now()` (em cascata para `participantes` e `pares`). Ela exige o cabeçalho `X-Cron-Token` igual à variável `CRON_TOKEN` (comparação em tempo constante; retorna `403` se ausente ou inválido).
+A limpeza roda sozinha dentro do app a cada 6 h de uso (em requisições normais, ignorando `/healthz` e `/static/`); a rota `POST /tarefas/limpar` é opcional.
 
-Exemplo de agendamento diário (ex.: no [cron-job.org](https://cron-job.org/)):
-- **Método**: `POST`
-- **URL**: `https://<seu-servico>.onrender.com/tarefas/limpar`
-- **Cabeçalho**: `X-Cron-Token: <SEU_CRON_TOKEN>`
+Quando usada, a rota `POST /tarefas/limpar` remove salas com `expira_em <= now()` (em cascata para `participantes` e `pares`) e exige o cabeçalho `X-Cron-Token` igual à variável `CRON_TOKEN` (comparação em tempo constante; retorna `403` se ausente ou inválido).
 
 ---
 
@@ -154,7 +151,7 @@ flask --app app.app run --debug
 ### Deployment (Render + Supabase)
 1. Provision a Supabase Postgres database and copy the **Session pooler** `DATABASE_URL` (percent-encode special characters in the password). Apply `db/schema.sql` via `python -m app.migrate`.
 2. Deploy on Render using `Dockerfile` / `render.yaml` (`healthCheckPath: /healthz`) and set `DATABASE_URL`, `SECRET_KEY`, and `CRON_TOKEN`.
-3. Schedule a daily `POST /tarefas/limpar` call with header `X-Cron-Token` to purge expired rooms.
+3. Cleanup runs automatically inside the app every 6 hours of usage; the `POST /tarefas/limpar` route (with header `X-Cron-Token`) is optional.
 
 ### License
 MIT License — Copyright (c) 2026 Fabio Pacheco. See [LICENSE](LICENSE).
